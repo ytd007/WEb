@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="headTitle">Direct Link Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="standalone-wrapper">
+    <div class="action-card">
+        <div class="hero-tag" style="margin-bottom: 1.25rem;">
+            <span>🚀 Direct Link Ready</span>
+        </div>
+        <h2 id="portalTitle">Portal Destination</h2>
+        <p id="portalDesc">Click the button below to open the destination link and sponsor site.</p>
+        
+        <button id="actionBtn" class="btn btn-crimson btn-block" style="padding: 1.1rem 2rem; font-size: 1.15rem; margin-bottom: 1.25rem;">
+            ▶ Launch
+        </button>
+
+        <div style="font-size: 0.8rem; color: var(--text-muted);">
+            ⚠️ Note: Make sure popup blockers are disabled for popups to open correctly.
+        </div>
+    </div>
+</div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+        const links = getStoredLinks();
+        
+        // Find item or fallback to default
+        let item = links.find(l => l.id === id);
+        if (!item && links.length > 0) {
+            item = links[0];
+        }
+
+        if (item) {
+            document.getElementById('headTitle').innerText = item.title;
+            document.getElementById('portalTitle').innerText = item.title;
+            document.getElementById('actionBtn').innerText = '▶ ' + item.btnText;
+            document.getElementById('actionBtn').className = `btn btn-${item.theme || 'crimson'} btn-block`;
+            
+            document.getElementById('actionBtn').addEventListener('click', function() {
+                openTwoLinks(item.adLink, item.mainLink);
+            });
+        } else {
+            // Default hardcoded fallback
+            let adLink = "https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0";
+            let mainLink = "https://fitgirl-repacks.site";
+            document.getElementById('actionBtn').innerText = "▶ Go Video";
+            document.getElementById('actionBtn').addEventListener('click', function() {
+                openTwoLinks(adLink, mainLink);
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Register - DualLink Hub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="standalone-wrapper">
+    
+    <!-- Registration Card -->
+    <div class="action-card" id="registerCard" style="max-width: 460px; text-align: left;">
+        
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div class="brand-icon" style="width: 50px; height: 50px; font-size: 1.6rem; margin: 0 auto 1rem; background: linear-gradient(135deg, #0088cc, #00c6ff);">✈️</div>
+            <h2>Telegram Registration</h2>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">Register using your Telegram Username or Chat ID.</p>
+        </div>
+
+        <div id="regErrorAlert" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 0.8rem 1rem; border-radius: var(--radius-md); font-size: 0.85rem; margin-bottom: 1.25rem;"></div>
+
+        <form id="regForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="e.g. Kasun Perera" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telegramId">Telegram Username / Chat ID</label>
+                <input type="text" id="telegramId" placeholder="@username or Chat ID" required>
+                <div class="form-help">Enter your @username or Chat ID registered with Telegram.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="regPassword">Password</label>
+                <input type="password" id="regPassword" placeholder="Create password" required minlength="4">
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm password" required minlength="4">
+            </div>
+
+            <button type="submit" id="submitRegBtn" class="btn btn-indigo btn-block" style="padding: 0.85rem; font-size: 1rem; margin-top: 1rem; background: linear-gradient(135deg, #0088cc, #00b4d8);">
+                ✈️ Send OTP Code to Telegram
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="login.html" style="font-size: 0.85rem; color: var(--text-secondary);">Already registered? Sign In here →</a>
+        </div>
+    </div>
+
+    <!-- Verification Pending Screen (Hidden by default) -->
+    <div class="action-card" id="verifyCard" style="max-width: 480px; text-align: center; display: none;">
+        <div class="brand-icon" style="width: 56px; height: 56px; font-size: 1.8rem; margin: 0 auto 1rem; background: linear-gradient(135deg, #f59e0b, #d97706);">📩</div>
+        <h2>OTP Sent to Telegram!</h2>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            An OTP verification message has been dispatched to your Telegram account <strong id="displayTelegram" style="color: #67e8f9;"></strong>.
+        </p>
+
+        <div id="apiStatusAlert" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #6ee7b7; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.85rem; margin-bottom: 1.25rem;">
+            🚀 OTP Code sent via Telegram Bot API! Check your Telegram inbox.
+        </div>
+
+        <!-- Direct Verification Link Box -->
+        <div style="background: rgba(11, 15, 25, 0.7); border: 1px solid var(--border-accent); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; text-align: left;">
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 600;">🔑 Sent Telegram OTP Code:</div>
+            <div id="displayOtp" style="font-size: 1.8rem; font-weight: 800; letter-spacing: 4px; color: var(--accent-amber); font-family: monospace; margin-bottom: 1rem;">
+                <!-- OTP inserted dynamically -->
+            </div>
+
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 600;">🔗 Verification Link:</div>
+            <a id="verificationLinkBtn" href="#" target="_blank" style="word-break: break-all; font-size: 0.85rem; color: #67e8f9; font-weight: 600; display: block;">
+                <!-- Link inserted dynamically -->
+            </a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <a id="openVerifyDirect" href="#" class="btn btn-emerald btn-block" style="padding: 0.9rem; font-weight: 700;">
+                ✅ Click Here to Verify OTP & Account Now
+            </a>
+            <button class="btn btn-outline btn-block" onclick="copyVerificationLink()">
+                📋 Copy Verification Link
+            </button>
+            <a href="login.html" class="btn btn-outline btn-block" style="margin-top: 0.5rem;">
+                🔑 Proceed to Login Page
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script>
+    let generatedVerifyLink = '';
+
+    async function handleRegister(event) {
+        event.preventDefault();
+        const fullName = document.getElementById('fullName').value.trim();
+        const telegramId = document.getElementById('telegramId').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const errAlert = document.getElementById('regErrorAlert');
+        const submitBtn = document.getElementById('submitRegBtn');
+
+        if (password !== confirmPassword) {
+            errAlert.innerText = '⚠️ Passwords do not match!';
+            errAlert.style.display = 'block';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = '⏳ Sending Telegram Message...';
+
+        const res = DB.auth.register({
+            name: fullName,
+            telegram: telegramId,
+            password: password
+        });
+
+        if (res.success) {
+            // Construct verification link URL
+            const currentDir = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+            generatedVerifyLink = `${currentDir}/verify.html?token=${res.user.verifyToken}`;
+
+            document.getElementById('displayTelegram').innerText = res.user.telegram;
+            document.getElementById('displayOtp').innerText = res.user.verifyCode;
+            
+            const linkBtn = document.getElementById('verificationLinkBtn');
+            linkBtn.href = generatedVerifyLink;
+            linkBtn.innerText = generatedVerifyLink;
+
+            document.getElementById('openVerifyDirect').href = generatedVerifyLink;
+
+            // Trigger Real Telegram Bot API message dispatch
+            const telegramResult = await DB.sendTelegramOTP(res.user.telegram, res.user.verifyCode, generatedVerifyLink);
+            const statusAlert = document.getElementById('apiStatusAlert');
+
+            if (telegramResult.success) {
+                statusAlert.innerHTML = `🚀 ${telegramResult.message}`;
+                statusAlert.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                statusAlert.style.color = '#6ee7b7';
+            } else {
+                statusAlert.innerHTML = `ℹ️ ${telegramResult.message}`;
+                statusAlert.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+                statusAlert.style.color = '#fde68a';
+            }
+
+            document.getElementById('registerCard').style.display = 'none';
+            document.getElementById('verifyCard').style.display = 'block';
+
+            showToast("OTP generated!");
+        } else {
+            errAlert.innerText = '⚠️ ' + res.message;
+            errAlert.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.innerText = '✈️ Send OTP Code to Telegram';
+        }
+    }
+
+    function copyVerificationLink() {
+        if (generatedVerifyLink) {
+            navigator.clipboard.writeText(generatedVerifyLink);
+            showToast("Verification Link copied to clipboard!");
+        }
+    }
+</script>
+
+</body>
+</html>
