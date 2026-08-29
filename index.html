@@ -105,8 +105,10 @@
                 return;
             }
 
-            grid.innerHTML = filtered.map(item => `
-                <div class="link-card" onclick="window.open('view?id=${item.id}', '_blank')" style="cursor: pointer;">
+            grid.innerHTML = filtered.map(item => {
+                const viewUrl = getShareableURL(item);
+                return `
+                <div class="link-card" onclick="window.open('${viewUrl}', '_blank')" style="cursor: pointer;">
                     <div class="card-header" style="margin-bottom: 1.5rem;">
                         <div>
                             <div class="card-title">${escapeHTML(item.title)}</div>
@@ -115,12 +117,13 @@
                     </div>
 
                     <div class="card-actions">
-                        <a href="view?id=${item.id}" target="_blank" class="btn btn-${item.theme || 'crimson'} btn-block" style="padding: 0.9rem 1.5rem; font-size: 1rem; text-decoration: none;" onclick="event.stopPropagation();">
+                        <a href="${viewUrl}" target="_blank" class="btn btn-${item.theme || 'crimson'} btn-block" style="padding: 0.9rem 1.5rem; font-size: 1rem; text-decoration: none;" onclick="event.stopPropagation();">
                             ▶ Open Web Page (${escapeHTML(item.btnText)})
                         </a>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         document.getElementById('searchInput').addEventListener('input', (e) => {

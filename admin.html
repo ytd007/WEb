@@ -309,7 +309,9 @@
                 return;
             }
 
-            tbody.innerHTML = links.map(item => `
+            tbody.innerHTML = links.map(item => {
+                const shareUrl = getShareableURL(item);
+                return `
                 <tr>
                     <td><strong>${escapeHTML(item.title)}</strong></td>
                     <td><span class="badge badge-${item.theme || 'crimson'}">${escapeHTML(item.btnText)}</span></td>
@@ -322,7 +324,8 @@
                     <td>${escapeHTML(item.theme || 'crimson')}</td>
                     <td>
                         <div style="display: flex; gap: 0.4rem;">
-                            <a href="view?id=${item.id}" target="_blank" class="btn btn-outline btn-icon" title="View Full Page" style="text-decoration: none;">🌐</a>
+                            <a href="${shareUrl}" target="_blank" class="btn btn-outline btn-icon" title="View Full Page (Universal Link)" style="text-decoration: none;">🌐</a>
+                            <button class="btn btn-outline btn-icon" onclick="copyShareLink('${item.id}')" title="Copy Universal Share Link">🔗</button>
                             <button class="btn btn-outline btn-icon" onclick="testLinkItem('${item.id}')" title="Test Dual Links">▶</button>
                             <button class="btn btn-outline btn-icon" onclick="editLinkItem('${item.id}')" title="Edit">✏️</button>
                             <button class="btn btn-outline btn-icon" onclick="downloadLinkItem('${item.id}')" title="Download HTML">📥</button>
@@ -330,7 +333,8 @@
                         </div>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // Save Current Link to Database
@@ -450,6 +454,17 @@
             URL.revokeObjectURL(url);
 
             showToast(`Downloaded ${filename}!`);
+        }
+
+        function copyShareLink(id) {
+            const item = DB.links.getById(id);
+            if (!item) return;
+            const shareUrl = getShareableURL(item);
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast("Universal Share Link copied! Works for any user on any device.");
+            }).catch(err => {
+                prompt("Copy this shareable link for all users:", shareUrl);
+            });
         }
 
         function copyCurrentCode() {

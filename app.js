@@ -30,6 +30,48 @@ function openTwoLinks(adUrl, targetUrl) {
     }
 }
 
+// URL Encoder & Decoder for universal shareable web pages (works for all users on all devices)
+function encodeItemToURL(item) {
+    try {
+        const jsonStr = JSON.stringify({
+            t: item.title || '',
+            b: item.btnText || '',
+            a: item.adLink || '',
+            m: item.mainLink || '',
+            c: item.theme || 'crimson'
+        });
+        return encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
+    } catch (e) {
+        return '';
+    }
+}
+
+function decodeItemFromURL(param) {
+    if (!param) return null;
+    try {
+        const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(param))));
+        const obj = JSON.parse(jsonStr);
+        if (obj && obj.a && obj.m) {
+            return {
+                title: obj.t || 'Direct Link Portal',
+                btnText: obj.b || 'Go Video',
+                adLink: obj.a,
+                mainLink: obj.m,
+                theme: obj.c || 'crimson'
+            };
+        }
+    } catch (e) {
+        console.error('Error decoding item from URL:', e);
+    }
+    return null;
+}
+
+function getShareableURL(item) {
+    const origin = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+    const dataStr = encodeItemToURL(item);
+    return `${origin}/view?id=${item.id || 'page'}&data=${dataStr}`;
+}
+
 // Generate standalone HTML template code like new.html
 function generateStandaloneHTMLCode(pageTitle, btnText, adLink, mainLink, btnTheme = 'crimson') {
     const themeColors = {

@@ -31,13 +31,51 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
-        const id = urlParams.get('id');
-        const links = getStoredLinks();
+        const dataParam = urlParams.get('data');
+        const idParam = urlParams.get('id');
+        const adParam = urlParams.get('ad');
+        const mainParam = urlParams.get('main');
         
-        // Find item or fallback to default
-        let item = links.find(l => l.id === id);
-        if (!item && links.length > 0) {
-            item = links[0];
+        let item = null;
+
+        // 1. Universal Base64 encoded URL payload (Works for all users on any device)
+        if (dataParam) {
+            item = decodeItemFromURL(dataParam);
+        }
+
+        // 2. Direct query parameters (view?title=...&ad=...&main=...)
+        if (!item && adParam && mainParam) {
+            item = {
+                title: urlParams.get('title') || 'Direct Link Portal',
+                btnText: urlParams.get('btn') || 'Go Video',
+                adLink: adParam,
+                mainLink: mainParam,
+                theme: urlParams.get('theme') || 'crimson'
+            };
+        }
+
+        // 3. LocalStorage lookup by ID
+        if (!item && idParam) {
+            const links = getStoredLinks();
+            if (links && links.length > 0) {
+                item = links.find(l => l.id === idParam);
+            }
+        }
+
+        // 4. Default fallback item
+        if (!item) {
+            const links = getStoredLinks();
+            if (links && links.length > 0) {
+                item = links[0];
+            } else {
+                item = {
+                    title: "FitGirl Repacks - Direct",
+                    btnText: "Go Video",
+                    adLink: "https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0",
+                    mainLink: "https://fitgirl-repacks.site",
+                    theme: "crimson"
+                };
+            }
         }
 
         if (item) {
@@ -48,14 +86,6 @@
             
             document.getElementById('actionBtn').addEventListener('click', function() {
                 openTwoLinks(item.adLink, item.mainLink);
-            });
-        } else {
-            // Default hardcoded fallback
-            let adLink = "https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0";
-            let mainLink = "https://fitgirl-repacks.site";
-            document.getElementById('actionBtn').innerText = "▶ Go Video";
-            document.getElementById('actionBtn').addEventListener('click', function() {
-                openTwoLinks(adLink, mainLink);
             });
         }
     });
