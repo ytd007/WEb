@@ -322,7 +322,7 @@
                     <td>${escapeHTML(item.theme || 'crimson')}</td>
                     <td>
                         <div style="display: flex; gap: 0.4rem;">
-                            <a href="view.html?id=${item.id}" target="_blank" class="btn btn-outline btn-icon" title="View Full Page" style="text-decoration: none;">🌐</a>
+                            <a href="view?id=${item.id}" target="_blank" class="btn btn-outline btn-icon" title="View Full Page" style="text-decoration: none;">🌐</a>
                             <button class="btn btn-outline btn-icon" onclick="testLinkItem('${item.id}')" title="Test Dual Links">▶</button>
                             <button class="btn btn-outline btn-icon" onclick="editLinkItem('${item.id}')" title="Edit">✏️</button>
                             <button class="btn btn-outline btn-icon" onclick="downloadLinkItem('${item.id}')" title="Download HTML">📥</button>

@@ -99,14 +99,14 @@
                         <div class="empty-icon">📭</div>
                         <h3>No Portals Found</h3>
                         <p>No links created yet. Click below to add your first portal from the Admin Panel.</p>
-                        <a href="admin.html" class="btn btn-indigo" style="margin-top: 1rem;">⚙️ Go to Admin Panel</a>
+                        <a href="admin" class="btn btn-indigo" style="margin-top: 1rem;">⚙️ Go to Admin Panel</a>
                     </div>
                 `;
                 return;
             }
 
             grid.innerHTML = filtered.map(item => `
-                <div class="link-card" onclick="window.open('view.html?id=${item.id}', '_blank')" style="cursor: pointer;">
+                <div class="link-card" onclick="window.open('view?id=${item.id}', '_blank')" style="cursor: pointer;">
                     <div class="card-header" style="margin-bottom: 1.5rem;">
                         <div>
                             <div class="card-title">${escapeHTML(item.title)}</div>
@@ -115,7 +115,7 @@
                     </div>
 
                     <div class="card-actions">
-                        <a href="view.html?id=${item.id}" target="_blank" class="btn btn-${item.theme || 'crimson'} btn-block" style="padding: 0.9rem 1.5rem; font-size: 1rem; text-decoration: none;" onclick="event.stopPropagation();">
+                        <a href="view?id=${item.id}" target="_blank" class="btn btn-${item.theme || 'crimson'} btn-block" style="padding: 0.9rem 1.5rem; font-size: 1rem; text-decoration: none;" onclick="event.stopPropagation();">
                             ▶ Open Web Page (${escapeHTML(item.btnText)})
                         </a>
                     </div>

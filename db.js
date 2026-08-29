@@ -222,7 +222,7 @@ class DatabaseManager {
 
         logout: () => {
             localStorage.removeItem(SESSION_KEY);
-            window.location.href = 'login.html';
+            window.location.href = 'login';
         },
 
         getSession: () => {
@@ -241,7 +241,7 @@ class DatabaseManager {
 
         requireAuth: () => {
             if (!localStorage.getItem(SESSION_KEY)) {
-                window.location.href = 'login.html';
+                window.location.href = 'login';
             }
         },
 

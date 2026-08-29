@@ -2,6 +2,17 @@
    DualLink Hub & Generator - Core Application Script
    ========================================================================== */
 
+// Clean URL helper: removes .html extension from browser address bar on GitHub Pages
+(function cleanURL() {
+    if (window.location.pathname.endsWith('.html')) {
+        let cleanPath = window.location.pathname.replace(/\.html$/, '');
+        if (cleanPath.endsWith('/index')) {
+            cleanPath = cleanPath.slice(0, -6) || '/';
+        }
+        window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
+    }
+})();
+
 // Open two links with popup blocker detection
 function openTwoLinks(adUrl, targetUrl) {
     if (!adUrl || !targetUrl) {
