@@ -59,9 +59,27 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="adLink">Ad / CPM Link (adLink)</label>
-                        <input type="url" id="adLink" placeholder="https://www.profitableratecpmnetwork.com/..." value="https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0" required>
-                        <div class="form-help">Sponsor or ad CPM URL to open in 1st tab.</div>
+                        <label for="adLink1">Adsterra Ad Link 1 (Primary)</label>
+                        <input type="url" id="adLink1" placeholder="https://www.profitableratecpmnetwork.com/..." value="https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0" required>
+                        <div class="form-help">1st Adsterra popup ad link.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adLink2">Adsterra Ad Link 2</label>
+                        <input type="url" id="adLink2" placeholder="https://www.profitableratecpmnetwork.com/..." value="https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0">
+                        <div class="form-help">2nd Adsterra popup ad link.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adLink3">Adsterra Ad Link 3</label>
+                        <input type="url" id="adLink3" placeholder="https://www.profitableratecpmnetwork.com/..." value="https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0">
+                        <div class="form-help">3rd Adsterra popup ad link.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adLink4">Adsterra Ad Link 4</label>
+                        <input type="url" id="adLink4" placeholder="https://www.profitableratecpmnetwork.com/..." value="https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0">
+                        <div class="form-help">4th Adsterra popup ad link.</div>
                     </div>
 
                     <div class="form-group">
@@ -257,7 +275,10 @@
         // DOM Elements
         const pageTitleInput = document.getElementById('pageTitle');
         const btnTextInput = document.getElementById('btnText');
-        const adLinkInput = document.getElementById('adLink');
+        const adLink1Input = document.getElementById('adLink1');
+        const adLink2Input = document.getElementById('adLink2');
+        const adLink3Input = document.getElementById('adLink3');
+        const adLink4Input = document.getElementById('adLink4');
         const mainLinkInput = document.getElementById('mainLink');
         const editItemIdInput = document.getElementById('editItemId');
 
@@ -279,18 +300,18 @@
         function updatePreview() {
             const title = pageTitleInput.value || 'Untitled Page';
             const btnText = btnTextInput.value || 'Click Here';
-            const ad = adLinkInput.value || 'https://ad-link.com';
+            const ad1 = adLink1Input.value || 'https://adsterra-link-1.com';
             const main = mainLinkInput.value || 'https://main-link.com';
 
             prevTitle.innerText = title;
             prevBtn.innerText = btnText;
             
             prevBtn.className = `btn btn-${selectedTheme} btn-block`;
-            prevCodeSnippet.innerText = `openTwoLinks("${ad.substring(0,30)}...", "${main.substring(0,30)}...");`;
+            prevCodeSnippet.innerText = `openFourAdsterraLinks(adLinks[4], "${main.substring(0,25)}...");`;
         }
 
-        [pageTitleInput, btnTextInput, adLinkInput, mainLinkInput].forEach(el => {
-            el.addEventListener('input', updatePreview);
+        [pageTitleInput, btnTextInput, adLink1Input, adLink2Input, adLink3Input, adLink4Input, mainLinkInput].forEach(el => {
+            if (el) el.addEventListener('input', updatePreview);
         });
 
         // Render Managed Links Table
@@ -341,22 +362,37 @@
         function saveCurrentLink() {
             const title = pageTitleInput.value.trim();
             const btnText = btnTextInput.value.trim();
-            const adLink = adLinkInput.value.trim();
+            const adLink1 = adLink1Input.value.trim();
+            const adLink2 = adLink2Input.value.trim() || adLink1;
+            const adLink3 = adLink3Input.value.trim() || adLink1;
+            const adLink4 = adLink4Input.value.trim() || adLink1;
             const mainLink = mainLinkInput.value.trim();
 
-            if (!title || !btnText || !adLink || !mainLink) {
-                alert("⚠️ Please fill in all fields.");
+            if (!title || !btnText || !adLink1 || !mainLink) {
+                alert("⚠️ Please fill in Page Title, Button Label, Adsterra Link 1 and Main Destination Link.");
                 return;
             }
 
             const editId = editItemIdInput.value;
 
+            const linkData = {
+                title,
+                btnText,
+                adLink1,
+                adLink2,
+                adLink3,
+                adLink4,
+                adLink: adLink1,
+                mainLink,
+                theme: selectedTheme
+            };
+
             if (editId) {
-                DB.links.update(editId, { title, btnText, adLink, mainLink, theme: selectedTheme });
+                DB.links.update(editId, linkData);
                 showToast("Database record updated!");
             } else {
-                DB.links.add({ title, btnText, adLink, mainLink, theme: selectedTheme });
-                showToast("New Portal added to database!");
+                DB.links.add(linkData);
+                showToast("New Portal added to database with 4 Adsterra links!");
             }
 
             resetForm();
@@ -364,10 +400,14 @@
         }
 
         function resetForm() {
+            const defaultAd = 'https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0';
             editItemIdInput.value = '';
             pageTitleInput.value = 'FitGirl Repacks - Direct';
             btnTextInput.value = 'Go Video';
-            adLinkInput.value = 'https://www.profitableratecpmnetwork.com/czrmue86hu?key=d557ae6027ae3964917e57058fc35af0';
+            adLink1Input.value = defaultAd;
+            adLink2Input.value = defaultAd;
+            adLink3Input.value = defaultAd;
+            adLink4Input.value = defaultAd;
             mainLinkInput.value = 'https://fitgirl-repacks.site';
             selectedTheme = 'crimson';
             document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('active'));
@@ -382,7 +422,10 @@
             editItemIdInput.value = item.id;
             pageTitleInput.value = item.title;
             btnTextInput.value = item.btnText;
-            adLinkInput.value = item.adLink;
+            adLink1Input.value = item.adLink1 || item.adLink || '';
+            adLink2Input.value = item.adLink2 || item.adLink1 || item.adLink || '';
+            adLink3Input.value = item.adLink3 || item.adLink1 || item.adLink || '';
+            adLink4Input.value = item.adLink4 || item.adLink1 || item.adLink || '';
             mainLinkInput.value = item.mainLink;
             selectedTheme = item.theme || 'crimson';
 
@@ -404,23 +447,34 @@
         function testLinkItem(id) {
             const item = DB.links.getById(id);
             if (item) {
-                openTwoLinks(item.adLink, item.mainLink);
+                const ads = [item.adLink1 || item.adLink, item.adLink2, item.adLink3, item.adLink4].filter(Boolean);
+                openFourAdsterraLinks(ads, item.mainLink);
             }
         }
 
         function testCurrentLinks() {
-            const ad = adLinkInput.value.trim();
+            const ads = [
+                adLink1Input.value.trim(),
+                adLink2Input.value.trim(),
+                adLink3Input.value.trim(),
+                adLink4Input.value.trim()
+            ].filter(Boolean);
             const main = mainLinkInput.value.trim();
-            openTwoLinks(ad, main);
+            openFourAdsterraLinks(ads, main);
         }
 
         function downloadCurrentHTML() {
             const title = pageTitleInput.value.trim() || 'Custom Page';
             const btnText = btnTextInput.value.trim() || 'Go Video';
-            const adLink = adLinkInput.value.trim();
+            const ads = [
+                adLink1Input.value.trim(),
+                adLink2Input.value.trim(),
+                adLink3Input.value.trim(),
+                adLink4Input.value.trim()
+            ].filter(Boolean);
             const mainLink = mainLinkInput.value.trim();
 
-            const code = generateStandaloneHTMLCode(title, btnText, adLink, mainLink, selectedTheme);
+            const code = generateStandaloneHTMLCode(title, btnText, ads, mainLink, selectedTheme);
             const filename = title.toLowerCase().replace(/[^a-z0-9]/g, '-') + '.html';
 
             const blob = new Blob([code], { type: 'text/html' });
@@ -440,7 +494,8 @@
             const item = DB.links.getById(id);
             if (!item) return;
 
-            const code = generateStandaloneHTMLCode(item.title, item.btnText, item.adLink, item.mainLink, item.theme);
+            const ads = [item.adLink1 || item.adLink, item.adLink2, item.adLink3, item.adLink4].filter(Boolean);
+            const code = generateStandaloneHTMLCode(item.title, item.btnText, ads, item.mainLink, item.theme);
             const filename = item.title.toLowerCase().replace(/[^a-z0-9]/g, '-') + '.html';
 
             const blob = new Blob([code], { type: 'text/html' });

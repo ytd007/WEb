@@ -13,21 +13,48 @@
     }
 })();
 
-// Open two links with popup blocker detection
-function openTwoLinks(adUrl, targetUrl) {
-    if (!adUrl || !targetUrl) {
+// Open 4 Adsterra popup ad links + 1 Main Destination link
+function openFourAdsterraLinks(adLinks, targetUrl) {
+    let ads = [];
+    if (Array.isArray(adLinks)) {
+        ads = adLinks.filter(u => u && u.trim() !== '');
+    } else if (typeof adLinks === 'string' && adLinks.trim() !== '') {
+        ads = [adLinks];
+    }
+
+    if (ads.length === 0 && (!targetUrl || targetUrl.trim() === '')) {
         alert("⚠️ Invalid URLs provided.");
         return;
     }
-    
-    let adWindow = window.open(adUrl, '_blank');
-    let targetWindow = window.open(targetUrl, '_blank');
 
-    if (!adWindow || adWindow.closed || typeof adWindow.closed === 'undefined' || 
-        !targetWindow || targetWindow.closed || typeof targetWindow.closed === 'undefined') {
-        
-        alert("🚫 ඔබගේ බ්‍රව්සරයේ Popup-blocker සක්‍රීය වී ඇති නිසා Link වෙත පිවිසිය නොහැක. කරුණාකර Popup-blocker අක්‍රිය කරන්න.\n\n(Popup blocker detected. Please allow popups for this site to open both links.)");
+    // Ensure 4 Adsterra links are present (reuse primary ad link if fewer than 4 distinct links provided)
+    const primaryAd = ads[0] || targetUrl;
+    while (ads.length < 4) {
+        ads.push(primaryAd);
     }
+
+    const allUrls = [...ads, targetUrl].filter(u => u && u.trim() !== '');
+
+    let blockedCount = 0;
+    allUrls.forEach((url, idx) => {
+        setTimeout(() => {
+            let win = window.open(url, '_blank');
+            if (!win || win.closed || typeof win.closed === 'undefined') {
+                blockedCount++;
+            }
+        }, idx * 120);
+    });
+
+    setTimeout(() => {
+        if (blockedCount > 0) {
+            alert("🚫 ඔබගේ බ්‍රව්සරයේ Popup-blocker සක්‍රීය වී ඇති නිසා Adsterra Popups 4 එකවර විවෘත නොවනු ඇත. කරුණාකර Popup-blocker අක්‍රිය (Allow Popups) කරන්න.\n\n(Popup blocker detected. Please allow popups for this site to open all 4 Adsterra popup ads.)");
+        }
+    }, (allUrls.length + 1) * 120);
+}
+
+// Backward compatibility wrapper
+function openTwoLinks(adUrl, targetUrl) {
+    openFourAdsterraLinks([adUrl], targetUrl);
 }
 
 // URL Encoder & Decoder for universal shareable web pages (works for all users on all devices)
@@ -36,7 +63,10 @@ function encodeItemToURL(item) {
         const jsonStr = JSON.stringify({
             t: item.title || '',
             b: item.btnText || '',
-            a: item.adLink || '',
+            a1: item.adLink1 || item.adLink || '',
+            a2: item.adLink2 || '',
+            a3: item.adLink3 || '',
+            a4: item.adLink4 || '',
             m: item.mainLink || '',
             c: item.theme || 'crimson'
         });
@@ -51,11 +81,16 @@ function decodeItemFromURL(param) {
     try {
         const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(param))));
         const obj = JSON.parse(jsonStr);
-        if (obj && obj.a && obj.m) {
+        if (obj && (obj.a1 || obj.a) && obj.m) {
+            const ad1 = obj.a1 || obj.a;
             return {
                 title: obj.t || 'Direct Link Portal',
                 btnText: obj.b || 'Go Video',
-                adLink: obj.a,
+                adLink1: ad1,
+                adLink2: obj.a2 || ad1,
+                adLink3: obj.a3 || ad1,
+                adLink4: obj.a4 || ad1,
+                adLink: ad1,
                 mainLink: obj.m,
                 theme: obj.c || 'crimson'
             };
@@ -73,7 +108,14 @@ function getShareableURL(item) {
 }
 
 // Generate standalone HTML template code like new.html
-function generateStandaloneHTMLCode(pageTitle, btnText, adLink, mainLink, btnTheme = 'crimson') {
+function generateStandaloneHTMLCode(pageTitle, btnText, adLinks, mainLink, btnTheme = 'crimson') {
+    let adsArray = [];
+    if (Array.isArray(adLinks)) {
+        adsArray = adLinks.filter(u => u && u.trim() !== '');
+    } else if (typeof adLinks === 'string' && adLinks.trim() !== '') {
+        adsArray = [adLinks];
+    }
+    
     const themeColors = {
         crimson: { bg: '#ef4444', hover: '#dc2626' },
         indigo: { bg: '#6366f1', hover: '#4f46e5' },
@@ -139,27 +181,36 @@ function generateStandaloneHTMLCode(pageTitle, btnText, adLink, mainLink, btnThe
 
 <div class="card">
     <h2>${escapeHTML(pageTitle)}</h2>
-    <p>Click the button below to open the destination link and sponsor page.</p>
+    <p>Click the button below to open destination and 4 Adsterra sponsor ads.</p>
     <button id="actionBtn">${escapeHTML(btnText)}</button>
 </div>
 
 <script>
-    function openTwoLinks(adUrl, targetUrl) {
-        let adWindow = window.open(adUrl, '_blank');
-        let targetWindow = window.open(targetUrl, '_blank');
+    function openFourAdsterraLinks(adLinks, targetUrl) {
+        let ads = Array.isArray(adLinks) ? adLinks.filter(u => u && u.trim() !== '') : [adLinks];
+        const primaryAd = ads[0] || targetUrl;
+        while (ads.length < 4) { ads.push(primaryAd); }
+        const allUrls = [...ads, targetUrl].filter(u => u && u.trim() !== '');
 
-        if (!adWindow || adWindow.closed || typeof adWindow.closed === 'undefined' || 
-            !targetWindow || targetWindow.closed || typeof targetWindow.closed === 'undefined') {
-            
-            alert("🚫 ඔබගේ බ්‍රව්සරයේ Popup-blocker සක්‍රීය වී ඇති නිසා Video Bot වෙත පිවිසිය නොහැක. කරුණාකර Popup-blocker අක්‍රිය කරන්න.");
-        }
+        let blockedCount = 0;
+        allUrls.forEach((url, idx) => {
+            setTimeout(() => {
+                let win = window.open(url, '_blank');
+                if (!win || win.closed || typeof win.closed === 'undefined') { blockedCount++; }
+            }, idx * 120);
+        });
+
+        setTimeout(() => {
+            if (blockedCount > 0) {
+                alert("🚫 Popup blocker detected. Please allow popups for this site to open all 4 Adsterra ad links.");
+            }
+        }, (allUrls.length + 1) * 120);
     }
 
     document.getElementById('actionBtn').addEventListener('click', function() {
-        let adLink = "${adLink}";
+        let adLinks = ${JSON.stringify(adsArray)};
         let mainLink = "${mainLink}";
-        
-        openTwoLinks(adLink, mainLink);
+        openFourAdsterraLinks(adLinks, mainLink);
     });
 </script>
 

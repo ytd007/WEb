@@ -85,7 +85,13 @@
             document.getElementById('actionBtn').className = `btn btn-${item.theme || 'crimson'} btn-block`;
             
             document.getElementById('actionBtn').addEventListener('click', function() {
-                openTwoLinks(item.adLink, item.mainLink);
+                const adLinks = [
+                    item.adLink1 || item.adLink,
+                    item.adLink2,
+                    item.adLink3,
+                    item.adLink4
+                ].filter(Boolean);
+                openFourAdsterraLinks(adLinks, item.mainLink);
             });
         }
     });
