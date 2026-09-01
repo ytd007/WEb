@@ -14,8 +14,8 @@
             <div class="brand-icon">⚡</div>
             <span>DualLink Hub</span>
         </div>
-        <div class="nav-links">
-            <!-- Buttons removed from here -->
+        <div class="nav-links" id="navUserArea">
+            <!-- Dynamically populated user profile icon or login button -->
         </div>
     </nav>
 
@@ -25,19 +25,25 @@
         <!-- Hero Section -->
         <section class="hero">
             <div class="hero-tag">
-                <span>🔥 Direct Link & Popup Portal</span>
+                <span>⚡ 4-Adsterra Direct Link & Popup Portal</span>
             </div>
             <h1 class="hero-title">Dual-Link Redirection Center</h1>
             <p class="hero-subtitle">
-                Manage, launch, and generate custom single-button dual web pages (`new.html` format) that open main destination links along with ad/CPM networks.
+                Manage, launch, and generate custom single-button dual web pages that open main destination links along with up to 4 Adsterra / CPM ad networks simultaneously.
             </p>
 
-            <div class="notice-box" style="max-width: 720px; margin: 0 auto 2rem;">
+            <div class="features-ribbon" style="margin-bottom: 2rem;">
+                <div class="feature-chip"><span>🚀</span> 4-Adsterra Links Supported</div>
+                <div class="feature-chip"><span>👁️</span> Real-time Click Tracking</div>
+                <div class="feature-chip"><span>🛡️</span> Google Authenticator 2FA</div>
+            </div>
+
+            <div class="notice-box" style="max-width: 720px;">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div style="text-align: left;">
-                    <strong>Popup Blocker Alert:</strong> බ්‍රව්සරයේ Popup Blocker සක්‍රීය වී තිබුණහොත් Links දෙකම එකවර විවෘත නොවනු ඇත. කරුණාකර Popups සක්‍රීය (Allow) කරන්න.
+                    <strong>Popup Blocker Alert:</strong> බ්‍රව්සරයේ Popup Blocker සක්‍රීය වී තිබුණහොත් Popups 4ම එකවර විවෘත නොවනු ඇත. කරුණාකර Popups සක්‍රීය (Allow) කරන්න.
                 </div>
             </div>
         </section>
@@ -62,30 +68,38 @@
 
     </main>
 
-    <!-- Preview Modal -->
-    <div id="codeModal" class="modal-backdrop">
-        <div class="modal-box">
-            <button class="modal-close" onclick="closeModal()">✕</button>
-            <h3 style="margin-bottom: 0.5rem;" id="modalTitle">Generated HTML Code</h3>
-            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
-                This code produces a standalone HTML web page like <code>new.html</code>.
-            </p>
-            <textarea id="modalCodeArea" readonly style="width: 100%; height: 260px; background: rgba(11,15,25,0.9); color: #a5b4fc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; font-family: monospace; font-size: 0.85rem; outline: none; margin-bottom: 1rem; resize: none;"></textarea>
-            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn btn-outline" onclick="copyModalCode()">📋 Copy Code</button>
-                <button class="btn btn-indigo" id="downloadModalBtn">📥 Download .html</button>
-            </div>
-        </div>
-    </div>
-
     <script src="db.js"></script>
     <script src="app.js"></script>
     <script>
-        let currentModalItem = null;
+        function launchPortal(id, viewUrl, event) {
+            if (event) event.stopPropagation();
+            if (window.DB && window.DB.links && id) {
+                DB.links.incrementClicks(id);
+            }
+            window.open(viewUrl, '_blank');
+        }
 
         function renderCards(filterText = '') {
             const grid = document.getElementById('cardGrid');
-            const links = getStoredLinks();
+            const session = (window.DB && window.DB.auth) ? DB.auth.getSession() : null;
+            
+            if (!session) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1; padding: 3.5rem 1.5rem; background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-light); backdrop-filter: blur(16px);">
+                        <div class="empty-icon" style="font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.9;">🔒</div>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">Sign In Required</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.75rem; max-width: 480px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                            Available Web Portals නැරඹීමට සහ ඔබේ Portals සාදා ගැනීමට කරුණාකර ප්‍රථමයෙන් Account එකට Sign In වන්න.
+                        </p>
+                        <a href="login.html" class="btn btn-indigo" style="display: inline-flex; text-decoration: none; padding: 0.85rem 2rem; font-size: 1rem;">
+                            🔑 Sign In / Access Account
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            const links = DB.links.getAll(session.userId);
             
             const filtered = links.filter(item => 
                 item.title.toLowerCase().includes(filterText.toLowerCase()) ||
@@ -95,11 +109,13 @@
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
-                    <div class="empty-state" style="grid-column: 1 / -1;">
-                        <div class="empty-icon">📭</div>
-                        <h3>No Portals Found</h3>
-                        <p>No links created yet. Click below to add your first portal from the Admin Panel.</p>
-                        <a href="admin" class="btn btn-indigo" style="margin-top: 1rem;">⚙️ Go to Admin Panel</a>
+                    <div class="empty-state" style="grid-column: 1 / -1; padding: 3rem 1.5rem; background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-light);">
+                        <div class="empty-icon" style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                        <h3 style="font-size: 1.3rem;">No Portals Found</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem; margin-bottom: 1.25rem;">ඔබ තවමත් Portals සාදා නැත.</p>
+                        <a href="user.html" class="btn btn-indigo" style="display: inline-flex; text-decoration: none; padding: 0.7rem 1.5rem; font-size: 0.9rem;">
+                            ➕ Create New Portal
+                        </a>
                     </div>
                 `;
                 return;
@@ -108,16 +124,19 @@
             grid.innerHTML = filtered.map(item => {
                 const viewUrl = getShareableURL(item);
                 return `
-                <div class="link-card" onclick="window.open('${viewUrl}', '_blank')" style="cursor: pointer;">
+                <div class="link-card" onclick="launchPortal('${item.id}', '${viewUrl}', event)" style="cursor: pointer;">
                     <div class="card-header" style="margin-bottom: 1.5rem;">
                         <div>
                             <div class="card-title">${escapeHTML(item.title)}</div>
-                            <span class="badge badge-${item.theme || 'crimson'}">${escapeHTML(item.theme || 'crimson')}</span>
+                            <div style="display: flex; gap: 0.4rem; align-items: center; margin-top: 0.4rem;">
+                                <span class="badge badge-${item.theme || 'crimson'}">${escapeHTML(item.theme || 'crimson')}</span>
+                                <span class="badge badge-indigo">👁️ ${item.clicks || 0}</span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="card-actions">
-                        <a href="${viewUrl}" target="_blank" class="btn btn-${item.theme || 'crimson'} btn-block" style="padding: 0.9rem 1.5rem; font-size: 1rem; text-decoration: none;" onclick="event.stopPropagation();">
+                        <a href="${viewUrl}" target="_blank" class="btn btn-${item.theme || 'crimson'} btn-block" style="padding: 0.9rem 1.5rem; font-size: 1rem; text-decoration: none;" onclick="launchPortal('${item.id}', '${viewUrl}', event); return false;">
                             ▶ Open Web Page (${escapeHTML(item.btnText)})
                         </a>
                     </div>
@@ -130,50 +149,74 @@
             renderCards(e.target.value);
         });
 
-        function openCodeModal(id) {
-            const links = getStoredLinks();
-            const item = links.find(l => l.id === id);
-            if (!item) return;
+        function renderUserNav() {
+            const container = document.getElementById('navUserArea');
+            if (!container) return;
 
-            currentModalItem = item;
-            const code = generateStandaloneHTMLCode(item.title, item.btnText, item.adLink, item.mainLink, item.theme);
-            
-            document.getElementById('modalTitle').innerText = item.title + " - HTML Code";
-            document.getElementById('modalCodeArea').value = code;
-            document.getElementById('codeModal').classList.add('active');
+            const session = (window.DB && window.DB.auth) ? DB.auth.getSession() : null;
 
-            document.getElementById('downloadModalBtn').onclick = function() {
-                downloadHTMLFile(item.title, code);
-            };
+            if (session) {
+                const dashboardUrl = 'user.html';
+                const dashboardLabel = '👤 My Dashboard';
+                const initial = (session.name || session.username || 'U').charAt(0).toUpperCase();
+
+                container.innerHTML = `
+                    <div class="user-profile-menu">
+                        <button class="user-profile-btn" onclick="toggleUserDropdown(event)" id="userProfileBtn" title="User Profile">
+                            <div class="user-avatar-icon">${initial}</div>
+                            <span>${escapeHTML(session.name || session.username)}</span>
+                            <span style="font-size: 0.75rem; opacity: 0.7;">▼</span>
+                        </button>
+
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="user-dropdown-header">
+                                <div class="user-dropdown-name">${escapeHTML(session.name || session.username)}</div>
+                                <div class="user-dropdown-role">${escapeHTML(session.role || 'user')}</div>
+                            </div>
+                            <a href="${dashboardUrl}" class="user-dropdown-item">
+                                ${dashboardLabel}
+                            </a>
+                            <button onclick="DB.auth.logout()" class="user-dropdown-item danger">
+                                🔒 Logout
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <a href="login.html" class="nav-btn nav-btn-primary" style="text-decoration: none;">
+                        <div class="user-avatar-icon" style="width: 24px; height: 24px; font-size: 0.75rem; background: transparent; box-shadow: none;">👤</div>
+                        <span>Login / Account</span>
+                    </a>
+                `;
+            }
         }
 
-        function closeModal() {
-            document.getElementById('codeModal').classList.remove('active');
+        function toggleUserDropdown(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('userDropdown');
+            const btn = document.getElementById('userProfileBtn');
+            if (dropdown) {
+                dropdown.classList.toggle('show');
+            }
+            if (btn) {
+                btn.classList.toggle('active');
+            }
         }
 
-        function copyModalCode() {
-            const code = document.getElementById('modalCodeArea').value;
-            navigator.clipboard.writeText(code);
-            showToast("HTML Code copied to clipboard!");
-        }
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('userDropdown');
+            const btn = document.getElementById('userProfileBtn');
+            if (dropdown && !dropdown.contains(e.target) && btn && !btn.contains(e.target)) {
+                dropdown.classList.remove('show');
+                btn.classList.remove('active');
+            }
+        });
 
-        function downloadHTMLFile(title, codeContent) {
-            const filename = title.toLowerCase().replace(/[^a-z0-9]/g, '-') + '.html';
-            const blob = new Blob([codeContent], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`Downloaded ${filename}!`);
-        }
-
-        // Initialize grid on page load
+        // Initialize grid & user navigation on page load
         document.addEventListener('DOMContentLoaded', () => {
             renderCards();
+            renderUserNav();
         });
     </script>
 </body>
